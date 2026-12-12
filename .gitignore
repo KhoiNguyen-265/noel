@@ -1,0 +1,27 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+
+# Local AI skills, agent notes & reference learning videos
+.agents/
+skills-lock.json
+AGENTS.md
+data_learrning/
+docs/
+
+# Exported media, downloads & temp files
+*.webm
+*.mp4
+*.crdownload
+*.tmp
+*.part
+
+# OS / Editor / Env
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+*.log

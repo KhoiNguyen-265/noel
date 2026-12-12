@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Giáng Sinh An Lành — IT Club HUMG</title>
+    <link rel="icon" type="image/jpeg" href="/itclub-logo.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-wrapper" class="ratio-16-9">
+        <div id="stage-frame">
+          <canvas id="webgl-canvas"></canvas>
+
+          <!-- Top-left live-typing code terminal HUD (clean editorial overlay matching video) -->
+          <aside id="code-hud" aria-label="itclub_noel.js">
+            <div class="hud-header">
+              <span class="hud-filename">itclub_noel.js</span>
+              <span id="hud-timer" class="hud-timer">00.0 s</span>
+            </div>
+            <div id="hud-comment" class="hud-comment">// Xuyên cổng sao xanh ngọc</div>
+            <div id="hud-lines" class="hud-lines"></div>
+          </aside>
+
+          <!-- Vietnamese Greeting Overlay -->
+          <section id="greeting-overlay" aria-live="polite">
+            <div id="greeting-recipient" class="greeting-recipient"></div>
+            <h1 id="greeting-title" class="greeting-title">Giáng Sinh An Lành</h1>
+            <div id="greeting-lines" class="greeting-lines"></div>
+            <div id="greeting-sender" class="greeting-sender"></div>
+            <div class="club-signature">
+              <img src="/itclub-logo.jpg" alt="IT Club HUMG" class="club-avatar" />
+              <div class="club-meta">
+                <span class="club-name">CLB Công Nghệ Thông Tin - HUMG</span>
+                <span class="club-pill">RISE UP</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card Viewer Mode floating CTA (shown when ?card=1) -->
+          <div id="card-viewer-bar" class="hidden">
+            <button id="btn-card-replay" class="pill-btn" title="Xem lại">
+              <span>↺ Xem lại</span>
+            </button>
+            <button id="btn-card-create-own" class="pill-btn primary">
+              <span>✦ Tạo thiệp của bạn</span>
+            </button>
+          </div>
+
+          <!-- Recording progress banner -->
+          <div id="record-banner" class="hidden">
+            <span class="rec-dot"></span>
+            <span id="record-status">Đang xuất video 60fps... 0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Studio Bottom Control Bar -->
+      <footer id="studio-controls">
+        <div class="controls-top-row">
+          <div class="timeline-labels">
+            <span id="scene-badge" class="scene-badge">Cảnh 1/7 · Xuyên cổng sao</span>
+            <span id="time-readout" class="time-readout">00.0s / 22.0s</span>
+          </div>
+          <div class="timeline-track-wrap">
+            <input
+              id="timeline-scrubber"
+              type="range"
+              min="0"
+              max="22"
+              step="0.01"
+              value="0"
+              aria-label="Thanh thời gian"
+            />
+            <div id="scene-markers" class="scene-markers"></div>
+          </div>
+        </div>
+
+        <div class="controls-bottom-row">
+          <div class="ctrl-group">
+            <button id="btn-play" class="ctrl-btn icon-btn" title="Phát / Tạm dừng (Space)">
+              <span id="play-icon">❚❚</span>
+            </button>
+            <button id="btn-replay" class="ctrl-btn" title="Phát lại từ đầu (R)">
+              ↺ Phát lại
+            </button>
+            <button id="btn-loop" class="ctrl-btn active" title="Lặp lại">
+              ⟳ Lặp
+            </button>
+          </div>
+
+          <div class="ctrl-group ratio-group" role="group" aria-label="Tỷ lệ khung hình">
+            <button class="ratio-btn active" data-ratio="16:9">16:9</button>
+            <button class="ratio-btn" data-ratio="9:16">9:16</button>
+            <button class="ratio-btn" data-ratio="free">Toàn màn</button>
+          </div>
+
+          <div class="ctrl-group">
+            <button id="btn-card-modal" class="ctrl-btn accent-outline">
+              ✉ Tạo thiệp IT Club
+            </button>
+            <button id="btn-export-video" class="ctrl-btn accent-solid">
+              ● Xuất Video 60fps
+            </button>
+            <button id="btn-hide-ui" class="ctrl-btn" title="Ẩn thanh điều khiển (H)">
+              Ẩn UI
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Floating unhide button when UI is hidden -->
+      <button id="btn-show-ui" class="floating-show-ui hidden" title="Hiện điều khiển (H)">
+        Hiện UI (H)
+      </button>
+
+      <!-- Custom Card Modal -->
+      <div id="card-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <h2 id="modal-title">Tạo Thiệp Giáng Sinh IT Club - HUMG</h2>
+              <p class="modal-subtitle">Tùy chỉnh lời chúc và chia sẻ link thiệp 3D tương tác</p>
+            </div>
+            <button id="btn-close-modal" class="modal-close" aria-label="Đóng">✕</button>
+          </div>
+
+          <div class="modal-body">
+            <div class="preset-section">
+              <label class="field-label">Mẫu lời chúc có sẵn</label>
+              <div class="preset-pills" id="preset-pills">
+                <button type="button" class="preset-pill active" data-preset="0">1. Ấm áp (Gốc)</button>
+                <button type="button" class="preset-pill" data-preset="1">2. Chất IT Club</button>
+                <button type="button" class="preset-pill" data-preset="2">3. CLB &amp; RISE UP</button>
+              </div>
+            </div>
+
+            <div class="field-row two-col">
+              <label class="field-group">
+                <span class="field-label">Gửi tới (tùy chọn)</span>
+                <input id="input-recipient" type="text" maxlength="50" placeholder="VD: Thành viên IT Club, K68..." />
+              </label>
+              <label class="field-group">
+                <span class="field-label">Người gửi (tùy chọn)</span>
+                <input id="input-sender" type="text" maxlength="50" placeholder="VD: Ban Chủ Nhiệm CLB" />
+              </label>
+            </div>
+
+            <label class="field-group">
+              <span class="field-label">Tiêu đề thư pháp</span>
+              <input id="input-title" type="text" maxlength="40" value="Giáng Sinh An Lành" />
+            </label>
+
+            <div class="field-group">
+              <span class="field-label">Nội dung lời chúc (3 dòng)</span>
+              <input id="input-line-1" type="text" maxlength="85" />
+              <input id="input-line-2" type="text" maxlength="85" />
+              <input id="input-line-3" type="text" maxlength="85" />
+            </div>
+
+            <div class="share-box">
+              <span class="field-label">Link thiệp chia sẻ</span>
+              <div class="share-row">
+                <input id="share-url-output" type="text" readonly />
+                <button id="btn-copy-link" type="button" class="ctrl-btn accent-solid">Sao chép link</button>
+              </div>
+              <span id="copy-feedback" class="copy-feedback"></span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button id="btn-preview-card" type="button" class="ctrl-btn">Xem cảnh lời chúc</button>
+            <button id="btn-apply-modal" type="button" class="ctrl-btn accent-solid">Áp dụng &amp; Đóng</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
